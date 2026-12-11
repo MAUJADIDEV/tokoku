@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIIR1ST</title>
+<style>
+  :root{
+    --bg:#000000;
+    --card:#0d0d0d;
+    --border:#e8364f;
+    --text:#ffffff;
+    --muted:#c9c9d1;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100%;
+  }
+  .stars{
+    position:fixed;
+    inset:0;
+    background-image:
+      radial-gradient(1px 1px at 20px 30px, #fff, transparent),
+      radial-gradient(1px 1px at 90px 120px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 160px 60px, #fff, transparent),
+      radial-gradient(1px 1px at 230px 180px, #fff, transparent),
+      radial-gradient(1px 1px at 40px 220px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 300px 40px, #fff, transparent),
+      radial-gradient(1px 1px at 340px 250px, #fff, transparent),
+      radial-gradient(1px 1px at 120px 300px, #fff, transparent);
+    background-repeat:repeat;
+    background-size:360px 360px;
+    opacity:.5;
+    pointer-events:none;
+    z-index:0;
+  }
+  .wrap{
+    position:relative;
+    z-index:1;
+    max-width:480px;
+    margin:0 auto;
+    padding:48px 24px 64px;
+    text-align:center;
+  }
+  .avatar-ring{
+    width:180px;height:180px;
+    margin:0 auto 24px;
+    border-radius:50%;
+    padding:5px;
+    background:linear-gradient(135deg,#f72585,#ff8a3d);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .avatar{
+    width:100%;height:100%;
+    border-radius:50%;
+    background:#1a1a1a;
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+    background-size:cover;
+    background-position:center;
+  }
+  .avatar svg{width:56px;height:56px;opacity:.45;}
+  .name{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    font-size:28px;font-weight:800;letter-spacing:.5px;
+    margin:0 0 14px;
+  }
+  .badge{
+    width:24px;height:24px;flex:0 0 auto;
+    border-radius:50%;
+    background:#1d9bf0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .badge svg{width:14px;height:14px;fill:#fff;}
+  .bio{
+    color:var(--muted);
+    font-size:15px;
+    line-height:1.5;
+    margin:0 0 32px;
+    white-space:pre-line;
+  }
+  .link-btn{
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    width:100%;
+    padding:16px 20px;
+    margin-bottom:16px;
+    background:var(--card);
+    border:1.5px solid var(--border);
+    border-radius:14px;
+    color:#fff;
+    font-size:16px;
+    font-weight:600;
+    text-decoration:none;
+    box-shadow:0 0 14px rgba(232,54,79,.35);
+    transition:transform .15s ease, box-shadow .15s ease;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .link-btn:active{transform:scale(0.98);}
+  .link-btn svg{width:20px;height:20px;flex:0 0 auto;}
+
+  .spotify-card{
+    margin-top:8px;
+    border-radius:16px;
+    overflow:hidden;
+    background:#121212;
+    border:1px solid #242424;
+  }
+  .spotify-card iframe{
+    display:block;
+    width:100%;
+    border:0;
+  }
+  footer{
+    margin-top:40px;
+    font-size:12px;
+    color:#555;
+  }
+
+  /* ================= TOKO (halaman tambahan) ================= */
+  .page{display:none;position:relative;z-index:2;min-height:100vh;padding-bottom:90px;text-align:center;
+    background:linear-gradient(160deg,#0d0830 0%,#1f2a93 48%,#6a1fb0 100%);
+    --p:#c026d3;--p2:#9333ea;--tcard:#160d22;--tmut:#b9a9cc}
+  .page.on{display:block}
+  .twrap{max-width:480px;margin:0 auto;padding:40px 22px}
+  .t-avatar{width:170px;height:170px;border-radius:50%;border:4px solid var(--p);box-shadow:0 0 40px rgba(192,38,211,.6);background:linear-gradient(135deg,var(--p),var(--p2)) center/cover;margin:0 auto 24px}
+  .t-h1{font-size:2.2rem;font-weight:800;background:linear-gradient(90deg,var(--p),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent;margin:0 0 8px}
+  .t-sub{color:var(--tmut);font-size:1.1rem;margin-bottom:20px}
+  .t-desc{color:#e6dcf2;line-height:1.7;margin:18px 0 28px}
+  .t-btn{display:block;width:100%;padding:16px;border-radius:999px;font-size:1.05rem;font-weight:700;text-decoration:none;margin-bottom:14px;color:#fff;background:linear-gradient(90deg,var(--p),var(--p2));box-shadow:0 6px 24px rgba(192,38,211,.4);border:2px solid transparent;cursor:pointer;font-family:inherit}
+  .t-btn.out{background:transparent;border-color:var(--p);color:var(--p);box-shadow:none}
+  .t-bar{height:6px;background:#2a1b3d;border-radius:9px;overflow:hidden;margin:30px auto 26px;max-width:320px}
+  .t-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--p),var(--p2))}
+  .t-bar i.run{animation:tload 3s linear forwards}
+  @keyframes tload{to{width:100%}}
+  .t-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left}
+  .t-item{background:var(--tcard);border:1px solid #2f1d47;border-radius:16px;padding:12px}
+  .t-img{width:100%;aspect-ratio:1;border-radius:12px;background:#2a1b3d center/cover;margin-bottom:10px}
+  .t-item h3{font-size:.95rem;margin:0 0 4px}
+  .t-item p{font-size:.78rem;color:var(--tmut);margin:0 0 8px;min-height:32px}
+  .t-price{font-weight:800;color:var(--p);margin-bottom:10px}
+  .t-item .t-btn{padding:10px;font-size:.85rem;margin:0}
+  #tnav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:5;background:#0d0816;border-top:1px solid #2a1b3d;justify-content:space-around;padding:12px 0}
+  #tnav.on{display:flex}
+  #tnav a{color:#b9a9cc;text-decoration:none;font-size:.85rem;cursor:pointer}
+  #tnav a.act{color:#c026d3;font-weight:700}
+
+  /* ===== LATAR BELAKANG (foto) ===== */
+  .bg{position:fixed;inset:0;background:url('latar.jpg') center/cover no-repeat, linear-gradient(160deg,#0d0830 0%,#1f2a93 48%,#6a1fb0 100%);z-index:0;pointer-events:none}
+  .bg::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.25)}
+  /* ===== HALAMAN TAMBAHAN BERTEMA MERAH ===== */
+  .page.red{background:transparent;--p:#e8364f;--p2:#ff8a3d;--tcard:#0d0d0d;--tmut:#c9c9d1}
+  .page.red .t-item{border-color:#e8364f;box-shadow:0 0 14px rgba(232,54,79,.35)}
+  .qris{width:100%;max-width:300px;border-radius:16px;background:#fff;margin:0 auto 22px;display:block}
+  .pay{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0d0d0d;border:1.5px solid #e8364f;border-radius:14px;padding:14px 16px;margin-bottom:12px;text-align:left;box-shadow:0 0 14px rgba(232,54,79,.35)}
+  .pay b{display:block;font-size:1rem}
+  .pay span{color:#c9c9d1;font-size:.9rem}
+  .pay a,.pay button{background:linear-gradient(90deg,#e8364f,#ff8a3d);color:#fff;border:0;border-radius:999px;padding:8px 16px;font-weight:700;font-size:.85rem;text-decoration:none;cursor:pointer;font-family:inherit}
+
+  /* ===== KARTU PRODUK (gaya kartu besar) ===== */
+  .ptitle{font-size:1.9rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;line-height:1.25;background:linear-gradient(90deg,var(--p),var(--p2));-webkit-background-clip:text;background-clip:text;color:transparent;margin:0 0 14px}
+  .pline{height:5px;border-radius:9px;background:linear-gradient(90deg,var(--p),var(--p2));margin:0 0 28px}
+  .pcard{position:relative;background:linear-gradient(160deg,rgba(60,15,90,.55),rgba(20,8,34,.85));border:1px solid rgba(192,38,211,.45);border-radius:28px;padding:34px 22px 24px;margin-bottom:22px;box-shadow:0 0 30px rgba(147,51,234,.25)}
+  .pbadge{position:absolute;top:18px;right:18px;background:linear-gradient(90deg,var(--p),var(--p2));color:#fff;font-size:.75rem;font-weight:800;letter-spacing:.5px;padding:8px 18px;border-radius:999px}
+  .pico{width:92px;height:92px;border-radius:50%;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--p),var(--p2));box-shadow:0 0 34px rgba(192,38,211,.55)}
+  .pico svg{width:42px;height:42px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .pname{font-size:1.45rem;font-weight:800;margin:0 0 12px;color:#fff}
+  .pdesc{color:#d9cdea;line-height:1.6;margin:0 0 16px}
+  .pprice{font-size:2rem;font-weight:800;color:var(--p);margin-bottom:20px}
+  .pdetail{display:none;text-align:left;background:rgba(0,0,0,.3);border-radius:16px;padding:14px 18px;margin:-6px 0 16px;color:#e6dcf2;font-size:.95rem;line-height:1.7}
+  .pdetail.on{display:block}
+  .pdetail div::before{content:"✓ ";color:var(--p);font-weight:800}
+
+  .prow{display:flex;justify-content:space-between;gap:12px;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.08);color:#e6dcf2;text-decoration:none;font-size:.95rem}
+  .prow:last-child{border-bottom:0}
+  .prow b{color:var(--p);white-space:nowrap}
+  .psel{display:block;width:100%;padding:14px 16px;margin:0 0 12px;border-radius:14px;border:1.5px solid var(--p);background:#0d0816;color:#fff;font-size:1rem;font-family:inherit;appearance:auto}
+  .plabel{display:block;text-align:left;color:#b9a9cc;font-size:.85rem;margin:0 0 6px 4px}
+  .pnote{white-space:pre-line;text-align:left;color:#e6dcf2;line-height:1.7}
+
+  #toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#160d22;border:1px solid #c026d3;color:#fff;padding:12px 18px;border-radius:999px;font-size:.85rem;z-index:20;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%;text-align:center}
+  #toast.on{opacity:1}
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="stars"></div>
+
+  <!-- ========== HALAMAN UTAMA ========== -->
+  <div class="page-main" id="utama">
+  <div class="wrap">
+
+    <div class="avatar-ring">
+      <div class="avatar" style="background-image:url('poto.jpg')"></div>
+    </div>
+
+    <h1 class="name">
+      SIIR1ST
+      <span class="badge">
+        <svg viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
+      </span>
+    </h1>
+
+    <p class="bio">Semua bisa, tapi harus ada usaha.</p>
+
+    <a class="link-btn" href="https://t.me/SIRRXWOWO" target="_blank" rel="noopener">
+      <svg viewBox="0 0 240 240"><circle cx="120" cy="120" r="120" fill="#fff"/><path fill="#37aee2" d="m98 175 3-45 85-77c4-3-1-5-6-2L62 136l-45-14c-10-3-10-10 2-15l176-68c8-3 16 2 13 15l-30 142c-2 10-9 12-18 7l-50-37-24 23c-3 3-5 5-10 5z"/></svg>
+      Telegram
+    </a>
+
+    <a class="link-btn" href="https://wa.me/6285177967535" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="#25D366"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.39 1.26 4.81L2 22l5.41-1.42a9.9 9.9 0 0 0 4.63 1.18h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.8 14.19c-.24.68-1.19 1.25-1.95 1.41-.52.11-1.2.2-3.49-.75-2.93-1.21-4.82-4.17-4.97-4.36-.14-.2-1.2-1.59-1.2-3.04 0-1.45.76-2.16 1.03-2.46.27-.3.6-.37.8-.37.2 0 .4 0 .57.01.18.01.43-.07.67.51.25.6.84 2.07.91 2.22.07.15.12.33.02.52-.1.19-.15.31-.3.48-.15.17-.31.37-.45.5-.15.14-.3.3-.13.58.17.28.77 1.27 1.65 2.06 1.14 1.02 2.1 1.33 2.38 1.48.28.15.44.13.6-.05.17-.18.72-.84.91-1.13.19-.28.38-.23.63-.14.26.1 1.63.77 1.9.91.28.14.46.21.53.33.07.12.07.68-.17 1.36z"/></svg>
+      WhatsApp
+    </a>
+
+    <!-- TOMBOL TOKO 1: Akun Hollow -->
+    <a class="link-btn" onclick="go('intro')">
+      <svg viewBox="0 0 24 24" fill="#fff"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2v2h2l3.6 7.6-1.4 2.4A2 2 0 0 0 7 17h12v-2H7.4l1.1-2h7.5a2 2 0 0 0 1.7-1l3.6-6.5A1 1 0 0 0 20.4 4H5.2l-.9-2H1zm16 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+      Toko Akun Hollow
+    </a>
+
+    <!-- TOMBOL TOKO 2: Vorceligt -->
+    <a class="link-btn" onclick="go('vorceligt')">
+      <svg viewBox="0 0 24 24" fill="#fff"><path d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM1 2v2h2l3.6 7.6-1.4 2.4A2 2 0 0 0 7 17h12v-2H7.4l1.1-2h7.5a2 2 0 0 0 1.7-1l3.6-6.5A1 1 0 0 0 20.4 4H5.2l-.9-2H1zm16 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>
+      Toko Akun VORCELIGT
+    </a>
+
+    <a class="link-btn" onclick="go('tentang')">
+      <svg viewBox="0 0 24 24" fill="#fff"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5z"/></svg>
+      Tentang Saya
+    </a>
+
+    <a class="link-btn" onclick="go('dukung')">
+      <svg viewBox="0 0 24 24" fill="#ff4d6d"><path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.4-9.5 9-9.5 9z"/></svg>
+      Dukung Saya
+    </a>"cuma bocah gk jelas"
+
+    <div class="spotify-card">
+      <iframe src="https://open.spotify.com/embed/track/30cXuJPzLTwsch0QsgbJG9?utm_source=generator"
+        height="152"
+        allowfullscreen=""
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy"></iframe>
+    </div>
+
+    <footer>siir1st.card</footer>
+  </div>
+  </div>
+
+  <!-- ========== TOKO 1: LOADING ========== -->
+  <div class="page" id="intro">
+    <div class="twrap" style="padding-top:20vh">
+      <div class="t-avatar" style="background-image:url('poto.jpg')"></div>
+      <h1 class="t-h1">SIIR1ST</h1>
+      <div class="t-sub">Penjual Akun Hollow</div>
+      <div class="t-bar"><i id="barfill"></i></div>
+      <a class="t-btn out" style="width:auto;display:inline-block;padding:12px 36px" onclick="go('beranda')">Skip Intro</a>
+    </div>
+  </div>
+
+  <!-- ========== TOKO 2: BERANDA ========== -->
+  <div class="page" id="beranda">
+    <div class="twrap">
+      <div class="t-avatar" style="background-image:url('poto.jpg')"></div>
+      <h1 class="t-h1">SIIR1ST</h1>
+      <div class="t-sub">MAUJADIDEV</div>
+      <p class="t-desc">NGEJUAL APK BUG HOLLOW DAN VORCELIGT DENGAN MENU BUG YG BAGUS GK AMPAS DAN ADA RAT NYA JUGA.</p>
+      <a class="t-btn" onclick="go('produk')">🚀 Jelajahi Produk</a>
+      <a class="t-btn out" onclick="go('utama')">← Kembali ke Halaman Utama</a>
+    </div>
+  </div>
+
+  <!-- ========== TOKO 3: PRODUK ========== -->
+  <div class="page" id="produk">
+    <div class="twrap">
+      <h1 class="ptitle">Toko Akun Hollow</h1>
+      <div class="pline"></div>
+      <div id="g"></div>
+      <a class="t-btn out" onclick="go('beranda')">← Kembali</a>
+    </div>
+  </div>
+
+  <!-- ========== TOKO VORCELIGT ========== -->
+  <div class="page" id="vorceligt">
+    <div class="twrap">
+      <h1 class="ptitle">Toko Akun VORCELIGT</h1>
+      <div class="pline"></div>
+      <div id="gv"></div>
+      <a class="t-btn out" onclick="go('utama')">← Kembali</a>
+    </div>
+  </div>
+
+  <!-- ========== TENTANG SAYA ========== -->
+  <div class="page red" id="tentang">
+    <div class="twrap">
+      <div class="t-avatar" style="background-image:url('poto.jpg')"></div>
+      <h1 class="t-h1">GAK ADA</h1>
+      <p class="t-desc'GUA SEBAGAI PENJUAL BIASA BUKAN DEVOLOPER BUKAN OWNER DAN LAINLAINNYA.</p>
+      <a class="t-btn out" onclick="go('utama')">← Kembali</a>
+    </div>
+  </div>
+
+  <!-- ========== DUKUNG SAYA ========== -->
+  <div class="page red" id="dukung">
+    <div class="twrap">
+      <h1 class="t-h1" style="margin-bottom:10px">Dukung Saya</h1>
+      <p class="t-desc" style="margin-top:6px">Terima kasih sudah mau mendukung. Salin nomor di bawah untuk mengirim dukungan.</p>
+      <img class="qris" src="qris.jpg" alt="" onerror="this.style.display='none'">
+      <div id="payList"></div>
+      <a class="t-btn out" style="margin-top:18px" onclick="go('utama')">← Kembali</a>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <nav id="tnav">
+    <a data-p="beranda" onclick="go('beranda')">Home</a>
+    <a data-p="produk" onclick="go('produk')">Shop</a>
+    <a onclick="go('utama')">Kembali</a>
+  </nav>
+
+<script>
+// ====== EDIT PRODUK DI SINI ======
+const TG = "SIRRXWOWO"; // username Telegram (tanpa @)
+const PRODUK = [
+  {nama:"Basic", badge:"BASIC", ikon:"hp", desc:"Paket Basic, dari harian sampai permanen.", mulai:true,
+   rows:[["Basic 1 Hari",3000],["Basic 2 Hari",5000],["Basic 3 Hari",7000],["Basic 5 Hari",10000],["Basic 7 Hari",13000],["Basic 14 Hari",17000],["Basic 21 Hari",19000],["Basic 1 Bulan",20000],["Basic Permanen",40000]]},
+  {nama:"VIP", badge:"VIP", ikon:"crown", desc:"Paket VIP dengan fitur premium.", mulai:true,
+   rows:[["Vip 1 Bulan",25000],["Vip Permanen",50000]]},
+  {nama:"Reseller", badge:"RESELLER", ikon:"users", desc:"Paket reseller dengan harga spesial untuk dijual kembali.", harga:80000, pesan:"Full Up Reseller",
+   rows:[["Full Up Reseller",80000],["Reseller → Partner",35000],["Reseller → Tangan Kanan",60000],["Reseller → PT Pribadi",85000]]},
+  {nama:"Partner", badge:"PARTNER", ikon:"link", desc:"Status partner dengan keuntungan lebih tinggi dan support prioritas.", harga:100000, pesan:"Full Up Partner",
+   rows:[["Full Up Partner",100000],["Partner → Tangan Kanan",35000],["Partner → PT Pribadi",60000]]},
+  {nama:"Tangan Kanan", badge:"TK", ikon:"shield", desc:"Paket eksklusif dengan benefit lengkap dan dukungan prioritas.", harga:130000, pesan:"Full Up Tangan Kanan",
+   rows:[["Full Up Tangan Kanan",130000],["Tangan Kanan → PT Pribadi",35000]]},
+  {nama:"PT Pribadi", badge:"PT PRIB", ikon:"star", desc:"Akses eksklusif dengan prioritas bantuan dan support pribadi.", harga:160000, pesan:"Full Up PT Pribadi",
+   rows:[["Full Up PT Pribadi",160000]]}
+];
+// ===== TOKO VORCELIGT =====
+const VORCELIGT = [
+  {nama:"Full Up Vorceligt", badge:"FULL UP", ikon:"star", desc:"Full Up khusus Vorceligt.", rows:[["Full Up Vorceligt",40000]]}
+];
+// ikon: "hp", "crown", "star", atau "up"
+// ==========================
+const IKON = {
+  hp:'<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><circle cx="12" cy="18" r=".6"/></svg>',
+  crown:'<svg viewBox="0 0 24 24"><path d="M3 8l4 4 5-7 5 7 4-4-2 11H5L3 8z"/><path d="M5 21h14"/></svg>',
+  star:'<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z"/></svg>',
+  up:'<svg viewBox="0 0 24 24"><path d="M12 20V5"/><path d="M5 12l7-7 7 7"/></svg>',
+  users:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6"/><path d="M18 14.5c1.8.8 3 2.6 3 5.5"/></svg>',
+  link:'<svg viewBox="0 0 24 24"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg>',
+  shield:'<svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"/></svg>'
+};
+const rp = n => "Rp " + String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+const tg = t => `https://t.me/${TG}?text=${encodeURIComponent(t)}`;
+const lnk = t => `href="${tg(t)}" data-t="${encodeURIComponent(t)}" onclick="salinPesan(this)" target="_blank" rel="noopener"`;
+function salinPesan(a){
+  const t = decodeURIComponent(a.dataset.t);
+  try{ navigator.clipboard && navigator.clipboard.writeText(t); }catch(e){}
+  const el = document.getElementById("toast");
+  el.textContent = "Pesan disalin. Kalau kosong, tempel di chat Telegram.";
+  el.classList.add("on");
+  setTimeout(()=>el.classList.remove("on"),3500);
+}
+
+function kartu(p,id){
+  const min = Math.min(...p.rows.map(r=>r[1]));
+  const harga = p.rows.length > 1 ? "Mulai " + rp(min) : rp(min);
+  const detail = p.rows.length > 1;
+  return `<div class="pcard">
+    <div class="pbadge">${p.badge}</div>
+    <div class="pico">${IKON[p.ikon]||IKON.star}</div>
+    <h3 class="pname">${p.nama}</h3>
+    <p class="pdesc">${p.desc}</p>
+    <div class="pprice">${harga}</div>
+    ${detail ? `<div class="pdetail" id="${id}">${p.rows.map(r=>`<a class="prow" ${lnk('Halo, saya mau pesan '+r[0]+' ('+rp(r[1])+')')}><span>${r[0]}</span><b>${rp(r[1])}</b></a>`).join("")}</div>
+    <a class="t-btn out" onclick="toggleDetail('${id}',this)">Lihat Detail</a>` : ""}
+    <a class="t-btn" ${lnk('Halo, saya mau pesan '+p.nama+' ('+rp(min)+')')}>Pesan Sekarang</a>
+  </div>`;
+}
+// Kartu toko Hollow (satu kartu per produk/role)
+const rp2 = n => "Rp" + String(n).replace(/\B(?=(\d{3})+(?!\d))/g,".");
+function kartuH(p,id){
+  const min = Math.min(...p.rows.map(r=>r[1]));
+  const harga = p.mulai ? "Mulai " + rp2(min) : rp2(p.harga);
+  const pesan = p.pesan || p.nama;
+  return `<div class="pcard">
+    <div class="pbadge">${p.badge}</div>
+    <div class="pico">${IKON[p.ikon]||IKON.star}</div>
+    <h3 class="pname">${p.nama}</h3>
+    <p class="pdesc">${p.desc}</p>
+    <div class="pprice">${harga}</div>
+    <div class="pdetail" id="${id}">${p.rows.map(r=>`<a class="prow" ${lnk('Halo, saya mau pesan '+r[0]+' ('+rp2(r[1])+')')}><span>${r[0]}</span><b>${rp2(r[1])}</b></a>`).join("")}</div>
+    <a class="t-btn out" onclick="toggleDetail('${id}',this)">Lihat Detail</a>
+    <a class="t-btn" ${lnk('Halo, saya mau pesan '+pesan+' ('+rp2(p.harga||min)+')')}>Pesan Sekarang</a>
+  </div>`;
+}
+document.getElementById("g").innerHTML = PRODUK.map((p,i)=>kartuH(p,"det"+i)).join("");
+document.getElementById("gv").innerHTML = VORCELIGT.map((p,i)=>kartu(p,"vdet"+i)).join("");
+
+function toggleDetail(id,b){
+  const d=document.getElementById(id);
+  const on=d.classList.toggle("on");
+  b.textContent = on ? "Tutup Detail" : "Lihat Detail";
+}
+
+// ====== EDIT DUKUNGAN DI SINI ======
+const DUKUNG = [
+  {nama:"DANA", nomor:"085177967535"}
+  // Tambah lagi kalau perlu, contoh:
+  // {nama:"GoPay", nomor:"08xxxxxxxxxx"},
+  // {nama:"Saweria", link:"https://saweria.co/username"}
+];
+// ====================================
+document.getElementById("payList").innerHTML = DUKUNG.map((d,i)=> d.link
+  ? `<div class="pay"><div><b>${d.nama}</b><span>Buka halaman dukungan</span></div><a href="${d.link}" target="_blank" rel="noopener">Buka</a></div>`
+  : `<div class="pay"><div><b>${d.nama}</b><span>${d.nomor}</span></div><button onclick="salin('${d.nomor}',this)">Salin</button></div>`
+).join("");
+function salin(t,b){
+  const ok=()=>{b.textContent="Tersalin ✓";setTimeout(()=>b.textContent="Salin",1500)};
+  if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok,ok)}else{ok()}
+}
+
+const VIEWS = ["utama","intro","beranda","produk","vorceligt","tentang","dukung"];
+let timer;
+/** @param {string} id */
+function show(id){
+  clearTimeout(timer);
+  document.getElementById("utama").style.display = id === "utama" ? "block" : "none";
+  document.querySelectorAll(".page").forEach(e => e.classList.toggle("on", e.id === id));
+  document.getElementById("tnav").classList.toggle("on", id === "beranda" || id === "produk");
+  document.querySelectorAll("#tnav a[data-p]").forEach(a => a.classList.toggle("act", a.dataset.p === id));
+  window.scrollTo(0,0);
+  if(id === "intro"){
+    const b = document.getElementById("barfill");
+    b.classList.remove("run"); void b.offsetWidth; b.classList.add("run");
+    timer = setTimeout(() => go("beranda"), 3200);
+  }
+}
+/** @param {string} id */
+function go(id){
+  if(location.hash !== "#"+id) history.pushState(null,"","#"+id);
+  show(id);
+}
+window.addEventListener("popstate", () => {
+  const h = location.hash.slice(1);
+  show(VIEWS.includes(h) && h !== "intro" ? h : "utama");
+});
+show("utama");
+</script>
+</body>
+</html>
